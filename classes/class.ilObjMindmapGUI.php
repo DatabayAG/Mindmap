@@ -272,6 +272,41 @@ class ilObjMindmapGUI extends ilObjectPluginGUI
 		$this->tpl->setContent($html);
 	}
 
+        /**
+        * Get content for embedding via PageComponent plugin
+        */
+        public function showContentPC(): string
+        {
+#               $this->tabs->activateTab("content");
+
+                $data = $this->object->getMindmapDataOrDefault();
+
+                $D = json_decode($data, true);
+                $intern = [];
+                if (is_array($D) && isset($D['nodes']) && is_array($D['nodes'])) {
+                        foreach ($D['nodes'] as $node) {
+                                if (isset($node["linktype"]) && $node["linktype"] == "intern") {
+                                        $intern[$node['linktarget']] = ilLink::_getLink($node['linktarget']);
+                                }
+                        }
+                }
+
+                $html = file_get_contents(dirname(__FILE__) . "/../templates/mm_lang.html");
+                $html .= file_get_contents(dirname(__FILE__) . "/../templates/mm.html");
+                $html = str_replace("#MINDMAPDATA#", $this->encodeMindmapDataForJs($data), $html);
+                $html = str_replace(
+                        "#INTERNLINKS#",
+                        json_encode($intern, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
+                        $html
+                );
+                $html = str_replace("#ASSETPATH#", $this->getMindmapAssetPath(), $html);
+
+                $html = $this->translate($html);
+
+#               $this->tpl->setContent($html);
+                return $html;
+        }
+
 	/**
 	* Edit mindmap
 	*/
